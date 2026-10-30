@@ -2,15 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Volume2, VolumeX } from "lucide-react";
 import { onSound, setSoundPref, stopTicks, wantsSound, wheelTicks, winChime } from "@/lib/sound";
 import { VolumeSlider } from "@/components/gacha/volume";
+import { listFeed, recordSpin, type FeedItem } from "@/lib/feed";
 import {
   MENU_WHEELS,
   WISHLIST,
   clearPulls,
-  formatPct,
-  hitValue,
   loadPulls,
+  hitValue,
   money,
-  oddsOf,
   pickSlice,
   savePulls,
   sliceArcs,
@@ -179,7 +178,6 @@ export function Machine({
   const [animate, setAnimate] = useState(false);
   const [landed, setLanded] = useState<Slice | null>(null);
   const [flash, setFlash] = useState(false);
-  const [oddsOpen, setOddsOpen] = useState(false);
   const [sound, setSound] = useState(false);
   const tokenRef = useRef(0);
 
@@ -235,6 +233,10 @@ export function Machine({
       setFlash(true);
       window.setTimeout(() => setFlash(false), 720);
       if (!done && sound && !reduced) winChime();
+      if (source === "default" && presetId) {
+        const name = MENU_WHEELS.find((item) => item.id === presetId)?.name;
+        if (name) void recordSpin({ data: { wheel: name, face: sliceFace(result) } }).catch(() => undefined);
+      }
     };
     if (reduced) {
       setRotation(final);
@@ -255,71 +257,90 @@ export function Machine({
 
   return (
     <div className="play-stage">
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <p className="mono-label basis-full">COM1  9600  8N1</p>
-        <button
-          type="button"
-          className="btn btn-ghost"
-          aria-pressed={sound}
-          onClick={() => {
-            const next = !sound;
-            setSound(next);
-            setSoundPref(next);
-          }}
-        >
-          {sound ? <Volume2 className="icon" /> : <VolumeX className="icon" />}
-          {sound ? "Sound" : "Muted"}
-        </button>
-        <VolumeSlider />
-        <button type="button" className="btn btn-ghost" onClick={onHub}>
-          Hub
-        </button>
-        <button type="button" className="btn btn-ghost" onClick={onForge}>
-          Forge
-        </button>
+      <div className="play-top">
+      <div className="play-head">
+        {source === "default" && onPreset && onSpin && onReroll && presetId ? (
+          <div className="menu-picks">
+            <div className="menu-grid">
+              {MENU_WHEELS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`btn btn-ghost menu-pick${presetId === item.id ? " is-on" : ""}`}
+                  aria-pressed={presetId === item.id}
+                  onClick={() => onPreset(item.id)}
+                >
+                  {item.name}
+                </button>
+              ))}
+            </div>
+            <div className="menu-toggles">
+              <label className="once-toggle">
+                <input type="checkbox" checked={Boolean(spinOn)} onChange={(event) => onSpin(event.target.checked)} />
+                <span>Spin limit</span>
+              </label>
+              {onConsume ? (
+                <label className="once-toggle">
+                  <input type="checkbox" checked={wheel.consume} onChange={(event) => onConsume(event.target.checked)} />
+                  <span>Remove when hit</span>
+                </label>
+              ) : null}
+              {spinOn ? (
+                <button type="button" className="btn btn-text" onClick={onReroll}>
+                  d8+2 · {spins} {spins === 1 ? "spin" : "spins"}
+                </button>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+      </div>
+      <aside className="play-side">
+          <div className="rules-card">
+            <p className="mono-label">The rules</p>
+            <ul>
+              <li>18+ only. Minors do not interact.</li>
+              <li>A tribute is voluntary. It is not a purchase.</li>
+              <li>Whatever the wheel lands on is the gift you send.</li>
+              <li>Send that exact amount on her Throne.</li>
+              <li>Lower gifts land more often.</li>
+            </ul>
+          </div>
+          <aside className="hit-log">
+          <div className="hit-head">
+            <p className="mono-label">Hits</p>
+            <button
+              type="button"
+              className="btn btn-text"
+              onClick={() => {
+                setHits([]);
+                goneRef.current = [];
+                setBoard(wheel.slices);
+                setSpinsLeft(wheel.spins);
+                spinsRef.current = wheel.spins;
+                clearPulls(wheel);
+              }}
+            >
+              Clear
+            </button>
+          </div>
+          {hits.length === 0 ? <p className="hint">Nothing yet.</p> : null}
+          <ol>
+            {hits.map((hit) => (
+              <li key={hit.at}>{hit.face}</li>
+            ))}
+          </ol>
+          {wheel.spinLimit ? (
+            <p className="mono-label mt-3">
+              {spinsLeft} {spinsLeft === 1 ? "spin" : "spins"}
+            </p>
+          ) : null}
+          </aside>
+        </aside>
       </div>
       <div className="play-layout">
         <div className="play-main">
-          <div className="play-head">
-            <h2 className="altar-title">{wheel.title}</h2>
-            <p className="hint mb-3">Spin. The gift under the pointer is the tribute you send.</p>
-            {source === "default" && onPreset && onSpin && onReroll && presetId ? (
-              <div className="menu-picks">
-                <div className="menu-grid">
-                  {MENU_WHEELS.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={`btn btn-ghost menu-pick${presetId === item.id ? " is-on" : ""}`}
-                      aria-pressed={presetId === item.id}
-                      onClick={() => onPreset(item.id)}
-                    >
-                      {item.name}
-                    </button>
-                  ))}
-                </div>
-                <div className="menu-toggles">
-                  <label className="once-toggle">
-                    <input type="checkbox" checked={Boolean(spinOn)} onChange={(event) => onSpin(event.target.checked)} />
-                    <span>Spin limit</span>
-                  </label>
-                  {onConsume ? (
-                    <label className="once-toggle">
-                      <input type="checkbox" checked={wheel.consume} onChange={(event) => onConsume(event.target.checked)} />
-                      <span>Remove when hit</span>
-                    </label>
-                  ) : null}
-                  {spinOn ? (
-                    <button type="button" className="btn btn-text" onClick={onReroll}>
-                      d8+2 · {spins} {spins === 1 ? "spin" : "spins"}
-                    </button>
-                  ) : null}
-                </div>
-              </div>
-            ) : null}
-          </div>
-          <div className="cabinet">
-          <p className="mono-label mb-2 text-center">The wheel</p>
+          <div className="wheel-slot">
+          <h2 className="altar-title play-title">{wheel.title}</h2>
           {board.length > 0 ? (
             <div className="dial-slot">
               <PrizeWheel
@@ -394,76 +415,98 @@ export function Machine({
           ) : (
             <p className="hint text-center">The wheel is empty.</p>
           )}
-          <div className="panel odds-panel">
-            <button
-              type="button"
-              className="btn btn-text w-full"
-              aria-expanded={oddsOpen}
-              onClick={() => setOddsOpen((open) => !open)}
-            >
-              {oddsOpen ? "Hide the odds" : "See the odds"}
-            </button>
-            {oddsOpen ? (
-              <ul className="mt-3 stack">
-                {oddsOf({ ...wheel, slices: board.length ? board : wheel.slices }).map((row) => (
-                  <li key={row.slice.id} className="bar-row">
-                    <span>{sliceFace(row.slice)}</span>
-                    <span className="bar" aria-hidden="true">
-                      <span style={{ width: `${row.pct}%` }} />
-                    </span>
-                    <span className="muted">{formatPct(row.pct)}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="hint">A smaller weight lands less often. The odds are public.</p>
-            )}
-          </div>
         </div>
-        </div>
-        <aside className="play-side">
-          <div className="rules-card">
-            <p className="mono-label">The rules</p>
-            <ul>
-              <li>18+ only. Minors do not interact.</li>
-              <li>A tribute is voluntary. It is not a purchase.</li>
-              <li>Whatever the wheel lands on is the gift you send.</li>
-              <li>Send that exact amount on her Throne.</li>
-              <li>Lower gifts land more often.</li>
-            </ul>
-          </div>
-          <aside className="hit-log">
-          <div className="hit-head">
-            <p className="mono-label">Hits</p>
-            <button
-              type="button"
-              className="btn btn-text"
-              onClick={() => {
-                setHits([]);
-                goneRef.current = [];
-                setBoard(wheel.slices);
-                setSpinsLeft(wheel.spins);
-                spinsRef.current = wheel.spins;
-                clearPulls(wheel);
-              }}
-            >
-              Clear
-            </button>
-          </div>
-          {hits.length === 0 ? <p className="hint">Nothing yet.</p> : null}
-          <ol>
-            {hits.map((hit) => (
-              <li key={hit.at}>{hit.face}</li>
-            ))}
-          </ol>
-          {wheel.spinLimit ? (
-            <p className="mono-label mt-3">
-              {spinsLeft} {spinsLeft === 1 ? "spin" : "spins"}
-            </p>
-          ) : null}
-          </aside>
-        </aside>
+      </div>
+      </div>
+      <LiveFeed />
+      <div className="play-tools">
+        <p className="mono-label basis-full">COM1  9600  8N1</p>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          aria-pressed={sound}
+          onClick={() => {
+            const next = !sound;
+            setSound(next);
+            setSoundPref(next);
+          }}
+        >
+          {sound ? <Volume2 className="icon" /> : <VolumeX className="icon" />}
+          {sound ? "Sound" : "Muted"}
+        </button>
+        <VolumeSlider />
+        <button type="button" className="btn btn-ghost" onClick={onHub}>
+          Hub
+        </button>
+        <button type="button" className="btn btn-ghost" onClick={onForge}>
+          Forge
+        </button>
       </div>
     </div>
+  );
+}
+
+function ago(iso: string) {
+  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (mins < 1) return "now";
+  if (mins < 60) return `${mins}m`;
+  const hours = Math.round(mins / 60);
+  if (hours < 48) return `${hours}h`;
+  return `${Math.round(hours / 24)}d`;
+}
+
+function LiveFeed() {
+  const [items, setItems] = useState<FeedItem[]>([]);
+  const box = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    let stop = false;
+    const load = () => {
+      void listFeed()
+        .then((rows) => {
+          if (!stop) setItems(rows);
+        })
+        .catch(() => undefined);
+    };
+    load();
+    const timer = window.setInterval(load, 5000);
+    return () => {
+      stop = true;
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => {
+      const top = el.getBoundingClientRect().top;
+      const room = window.innerHeight - top - 12;
+      el.style.maxHeight = `${Math.max(120, room)}px`;
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    window.addEventListener("scroll", fit, true);
+    return () => {
+      window.removeEventListener("resize", fit);
+      window.removeEventListener("scroll", fit, true);
+    };
+  }, [items.length]);
+
+  return (
+    <aside ref={box} className="panel live-feed" aria-label="Live feed">
+      <p className="mono-label">Live · 1 month</p>
+      {items.length === 0 ? <p className="hint">No public spins yet.</p> : null}
+      <ol>
+        {items.map((item) => (
+          <li key={item.id}>
+            <span>
+              {item.wheel} · {item.face}
+            </span>
+            <span className="muted">{ago(item.at)}</span>
+          </li>
+        ))}
+      </ol>
+    </aside>
   );
 }

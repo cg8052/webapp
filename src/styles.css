@@ -1303,15 +1303,20 @@ textarea.forge-input {
   animation: none;
 }
 .result-pop.is-on-wheel {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 6;
-  padding: 0.75rem;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+}
+.result-pop.is-on-wheel .result-pop-back {
+  background: #07040fb8;
 }
 .result-pop.is-on-wheel .result-card,
 .result-pop.is-on-wheel .result-card.is-total {
   width: min(100%, 22rem);
-  max-height: 100%;
+  max-height: calc(100dvh - 2.5rem);
   overflow: auto;
 }
 .odds-panel {
@@ -1582,7 +1587,7 @@ body,
   max-height: none;
   object-fit: cover;
   object-position: center center;
-  filter: none;
+  filter: saturate(1.28) brightness(1.14) contrast(1.06);
   transform: translate3d(var(--sway-x, 0px), var(--sway-y, 0px), 0);
   transition: transform 0.9s ease-out;
   -webkit-mask-image: none;
@@ -1590,7 +1595,13 @@ body,
   animation: none;
 }
 .scrim.is-photo {
-  background: linear-gradient(180deg, #07040fa6 0%, #07040f33 42%, #07040fb8 100%);
+  background: linear-gradient(180deg, rgb(20 8 14 / 28%) 0%, rgb(20 8 14 / 8%) 46%, rgb(20 8 14 / 38%) 100%);
+}
+.stage.is-enter .scrim.is-photo,
+.stage.is-wheel .scrim.is-photo {
+  background:
+    radial-gradient(ellipse at 70% 40%, rgb(168 48 88 / 22%), transparent 58%),
+    linear-gradient(180deg, rgb(28 10 18 / 18%) 0%, transparent 42%, rgb(20 8 14 / 32%) 100%);
 }
 .field select {
   box-sizing: border-box;
@@ -1635,20 +1646,144 @@ body,
     grid-column: 1;
     grid-row: 1;
   }
-  .play-layout .cabinet {
+  .play-layout .wheel-slot {
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 1;
   }
   .play-side {
     grid-column: 3;
-    grid-row: 2;
+    grid-row: 1;
     justify-self: end;
     width: min(22rem, 100%);
+    align-self: stretch;
+  }
+  .stage.is-wheel .play-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(22rem, 28rem);
+    grid-template-rows: auto auto auto;
+    column-gap: 1.25rem;
+    align-items: start;
+  }
+  .stage.is-wheel .play-top {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
     align-self: start;
   }
+  .stage.is-wheel .play-head {
+    width: 100%;
+  }
+  .stage.is-wheel .play-layout,
+  .stage.is-wheel .play-main {
+    display: contents;
+  }
+  .stage.is-wheel .wheel-slot {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    justify-self: stretch;
+    width: 100%;
+    min-width: 0;
+  }
+  .stage.is-wheel .live-feed {
+    grid-column: 2;
+    grid-row: 3;
+    width: 100%;
+    align-self: start;
+    margin-top: 0.35rem;
+  }
+  .stage.is-wheel .play-tools {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: start;
+    justify-self: start;
+    margin: 0.35rem 0 0;
+  }
+  .stage.is-wheel .play-layout {
+    grid-template-columns: none;
+  }
+}
+.stage.is-wheel .sheet {
+  padding: 0.7rem 0.85rem 0.7rem;
+}
+.stage.is-wheel .wheel-slot .dial {
+  width: min(100%, calc(100dvh - 10.5rem));
+  max-width: none;
+  margin-left: 0;
+  margin-right: auto;
+}
+.stage.is-wheel .play-tools {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  pointer-events: auto;
+}
+.stage.is-wheel .play-title {
+  width: min(100%, calc(100dvh - 10.5rem));
+  margin: 0 0 0.15rem;
+  text-align: center;
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  line-height: 1;
+}
+.stage.is-wheel .play-head .menu-picks {
+  width: 100%;
+  margin: 0.35rem 0 0;
+}
+.stage.is-wheel .play-head .menu-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.stage.is-wheel .play-head .menu-pick {
+  padding-inline: 0.35rem;
+  letter-spacing: 0.06em;
+  font-size: 0.72rem;
+}
+.stage.is-wheel .play-head .menu-toggles {
+  margin-top: 0.15rem;
+}
+.stage.is-wheel .play-side {
+  justify-content: flex-start;
+  gap: 0.7rem;
+  padding-top: 0;
+  width: 100%;
+}
+.live-feed {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.live-feed ol {
+  margin: 0.55rem 0 0;
+  padding: 0;
+  list-style: none;
+  min-height: 0;
+  max-height: 6.4rem;
+  overflow-y: auto;
+}
+.live-feed li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.28rem 0;
+  border-bottom: 1px solid color-mix(in oklab, var(--color-line) 55%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
 }
 .dial-pointer {
-  background: #2a2a2a;
+  z-index: 5;
+  width: 2.6rem;
+  height: 3.35rem;
+  top: -0.45rem;
+  background: linear-gradient(180deg, #fff6d0 0%, #f0d78a 38%, #d4af37 100%);
+  filter: drop-shadow(0 8px 8px rgb(0 0 0 / 55%)) drop-shadow(0 0 14px rgb(212 175 55 / 90%));
 }
 .dial-hub,
 button.dial-hub {
