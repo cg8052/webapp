@@ -100,7 +100,7 @@ export function GachaApp() {
             : "altar";
 
   return (
-    <div className={screen === "hub" || screen === "legal" ? `stage is-hub${screen === "hub" ? " is-wine" : ""}` : "stage"}>
+    <div className={`stage${screen === "hub" || screen === "legal" ? " is-hub" : ""}${screen === "hub" ? " is-wine" : ""}${screen === "gate" ? " is-enter" : ""}${screen === "play" ? " is-wheel" : ""}`}>
       <Atmosphere scene={scene} wheelBg={art.background} wheelBgUrl={art.backgroundUrl} glass={screen === "hub"} />
       <main className="sheet">
         {screen === "boot" ? <Boot onDone={() => setScreen((current) => (current === "boot" ? "gate" : current))} /> : null}
