@@ -106,13 +106,13 @@ export function PrizeWheel({
                   <path
                     d={wedge(100, 100, 94, arc.start - 90, arc.end - 90)}
                     fill={hit ? "#9a4ee0" : COLORS[index % COLORS.length]}
-                    stroke={hit ? "#f0dc9a" : "#d4af37"}
+                    stroke={hit ? "#2a2a2a" : "#2a2a2a"}
                     strokeWidth={hit ? 1.6 : 0.7}
                   />
                   <text
                     x={lx}
                     y={ly}
-                    fill="#f6eefc"
+                    fill="#fff"
                     fontSize={sweep < 18 ? 5.2 : face.length > 12 ? 6.4 : 8.4}
                     fontFamily="Cormorant Garamond, Palatino, serif"
                     fontWeight={600}
@@ -125,7 +125,7 @@ export function PrizeWheel({
                 </g>
               );
             })}
-            <circle cx="100" cy="100" r="94" fill="none" stroke="#d4af37" strokeWidth="2.4" />
+            <circle cx="100" cy="100" r="94" fill="none" stroke="#2a2a2a" strokeWidth="2.4" />
           </svg>
         </div>
       </div>
@@ -271,10 +271,10 @@ export function Machine({
           {sound ? "Sound" : "Muted"}
         </button>
         <VolumeSlider />
-        <button type="button" className="btn btn-text" onClick={onHub}>
+        <button type="button" className="btn btn-ghost" onClick={onHub}>
           Hub
         </button>
-        <button type="button" className="btn btn-text" onClick={onForge}>
+        <button type="button" className="btn btn-ghost" onClick={onForge}>
           Forge
         </button>
       </div>

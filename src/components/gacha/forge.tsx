@@ -110,37 +110,48 @@ export function Forge({
           <p className="hint">A direct image or video link. Video plays on a loop. This replaces the preset picture.</p>
           <div className="item-list">
             {draft.slices.map((slice, index) => (
-              <div key={slice.id} className="item-row">
-                <input
-                  value={slice.text}
-                  aria-label={`Item ${index + 1}`}
-                  onChange={(event) => patchSlice(slice.id, { text: event.target.value })}
-                />
-                <input
-                  className="weight"
-                  type="number"
-                  min={1}
-                  max={999}
-                  value={slice.weight}
-                  aria-label="Chance"
-                  onChange={(event) => patchSlice(slice.id, { weight: Number(event.target.value) || 1 })}
-                />
-                <label className="once-toggle" title="Remove once hit">
+              <div key={slice.id} className="item-block">
+                <div className="item-row">
                   <input
-                    type="checkbox"
-                    checked={slice.once}
-                    onChange={(event) => patchSlice(slice.id, { once: event.target.checked })}
+                    value={slice.text}
+                    aria-label={`Item ${index + 1}`}
+                    onChange={(event) => patchSlice(slice.id, { text: event.target.value })}
                   />
-                </label>
-                <button
-                  type="button"
-                  className="btn btn-text"
-                  aria-label="Remove item"
-                  disabled={draft.slices.length <= 2}
-                  onClick={() => patch({ slices: draft.slices.filter((item) => item.id !== slice.id) })}
-                >
-                  <Trash2 className="icon" />
-                </button>
+                  <input
+                    className="weight"
+                    type="number"
+                    min={1}
+                    max={999}
+                    value={slice.weight}
+                    aria-label="Chance"
+                    onChange={(event) => patchSlice(slice.id, { weight: Number(event.target.value) || 1 })}
+                  />
+                  <label className="once-toggle" title="Remove once hit">
+                    <input
+                      type="checkbox"
+                      checked={slice.once}
+                      onChange={(event) => patchSlice(slice.id, { once: event.target.checked })}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="btn btn-text"
+                    aria-label="Remove item"
+                    disabled={draft.slices.length <= 2}
+                    onClick={() => patch({ slices: draft.slices.filter((item) => item.id !== slice.id) })}
+                  >
+                    <Trash2 className="icon" />
+                  </button>
+                </div>
+                <details className="item-drop">
+                  <summary>Description</summary>
+                  <input
+                    value={slice.flavor}
+                    aria-label={`Description for item ${index + 1}`}
+                    placeholder="Optional. Shown when this item is hit."
+                    onChange={(event) => patchSlice(slice.id, { flavor: event.target.value })}
+                  />
+                </details>
               </div>
             ))}
           </div>
