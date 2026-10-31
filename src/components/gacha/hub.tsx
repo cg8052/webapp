@@ -10,11 +10,13 @@ export function Hub({
   wheel,
   source,
   onWheel,
+  onSlots,
   onLegal,
 }: {
   wheel: Wheel;
   source: WheelSource;
   onWheel: () => void;
+  onSlots: () => void;
   onLegal: (page: "privacy" | "terms") => void;
 }) {
   const sealed = source === "sealed";
@@ -104,9 +106,23 @@ export function Hub({
         <span className="hub-dest-glow" aria-hidden="true" />
         <span>
           <span className="hub-dest-title">{sealed ? "Sealed" : "The wheel"}</span>
-          <span className="hub-card-desc">{sealed ? wheel.title : "Gacha · spin a gift"}</span>
+          <span className="hub-card-desc">{sealed ? wheel.title : "Risk it · spin it"}</span>
         </span>
         {sealed ? <span className="hub-stamp">Sent</span> : null}
+        <span className="hub-dest-go" aria-hidden="true">
+          <svg className="hub-go-arrow" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6.8 16.8c3.2-2.4 6.2-6 8.6-9.2" />
+            <path d="M11.4 8.2 16.2 7.1 14.6 11.8" />
+          </svg>
+        </span>
+      </button>
+
+      <button type="button" className="hub-dest hub-dest-wheel hub-dest-slots" onClick={onSlots}>
+        <span className="hub-dest-glow" aria-hidden="true" />
+        <span>
+          <span className="hub-dest-title">The slots</span>
+          <span className="hub-card-desc">Pray · pull the lever</span>
+        </span>
         <span className="hub-dest-go" aria-hidden="true">
           <svg className="hub-go-arrow" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6.8 16.8c3.2-2.4 6.2-6 8.6-9.2" />
