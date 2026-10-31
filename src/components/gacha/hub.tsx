@@ -108,7 +108,10 @@ export function Hub({
         </span>
         {sealed ? <span className="hub-stamp">Sent</span> : null}
         <span className="hub-dest-go" aria-hidden="true">
-          <ArrowUpRight className="icon" />
+          <svg className="hub-go-arrow" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6.8 16.8c3.2-2.4 6.2-6 8.6-9.2" />
+            <path d="M11.4 8.2 16.2 7.1 14.6 11.8" />
+          </svg>
         </span>
       </button>
 
