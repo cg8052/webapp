@@ -7,8 +7,9 @@ import { Gate } from "@/components/gacha/gate";
 import { Hub } from "@/components/gacha/hub";
 import { Legal } from "@/components/gacha/legal";
 import { Machine } from "@/components/gacha/machine";
+import { Slots } from "@/components/gacha/slots";
 import { forgeStatus } from "@/lib/forge-lock";
-import { armCasino } from "@/lib/sound";
+import { armCasino, playHubMusic, stopMusic } from "@/lib/sound";
 import {
   LOW_STAKES_WHEEL,
   clearHash,
@@ -25,7 +26,7 @@ import {
   type WheelSource,
 } from "@/lib/wheel";
 
-type Screen = "boot" | "gate" | "hub" | "play" | "forge" | "lock" | "legal";
+type Screen = "boot" | "gate" | "hub" | "play" | "slots" | "forge" | "lock" | "legal";
 
 export function GachaApp() {
   const [screen, setScreen] = useState<Screen>("boot");
@@ -124,6 +125,10 @@ export function GachaApp() {
               armCasino();
               setScreen("play");
             }}
+            onSlots={() => {
+              stopMusic();
+              setScreen("slots");
+            }}
             onLegal={(page) => {
               setLegalPage(page);
               setScreen("legal");
@@ -132,6 +137,14 @@ export function GachaApp() {
         ) : null}
         {screen === "legal" ? (
           <Legal page={legalPage} onBack={() => setScreen("hub")} onSwitch={setLegalPage} />
+        ) : null}
+        {screen === "slots" ? (
+          <Slots
+            onHub={() => {
+              playHubMusic();
+              setScreen("hub");
+            }}
+          />
         ) : null}
         {screen === "play" ? (
           <Machine

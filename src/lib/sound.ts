@@ -105,6 +105,65 @@ export function winChime() {
 
 let bed: HTMLAudioElement | null = null;
 let bedOn = false;
+let bedDry: GainNode | null = null;
+let bedWet: GainNode | null = null;
+let bedWired = false;
+let tabWatch = false;
+
+function wireBed(audio: HTMLAudioElement) {
+  if (bedWired) return;
+  const ac = ensure();
+  if (!ac) return;
+  const source = ac.createMediaElementSource(audio);
+
+  const dry = ac.createGain();
+  dry.gain.value = 1;
+
+  const filter = ac.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.value = 340;
+  filter.Q.value = 0.7;
+  const wobble = ac.createOscillator();
+  const wobbleDepth = ac.createGain();
+  wobble.frequency.value = 0.28;
+  wobbleDepth.gain.value = 140;
+  wobble.connect(wobbleDepth);
+  wobbleDepth.connect(filter.frequency);
+  wobble.start();
+  const wet = ac.createGain();
+  wet.gain.value = 0;
+
+  source.connect(dry);
+  source.connect(filter);
+  filter.connect(wet);
+  dry.connect(ac.destination);
+  wet.connect(ac.destination);
+
+  bedDry = dry;
+  bedWet = wet;
+  bedWired = true;
+}
+
+function setMuffle(on: boolean) {
+  const ac = ctx;
+  if (!ac || !bedDry || !bedWet) return;
+  const t = ac.currentTime;
+  const fade = 0.12;
+  bedDry.gain.cancelScheduledValues(t);
+  bedWet.gain.cancelScheduledValues(t);
+  bedDry.gain.setValueAtTime(bedDry.gain.value, t);
+  bedWet.gain.setValueAtTime(bedWet.gain.value, t);
+  bedDry.gain.linearRampToValueAtTime(on ? 0 : 1, t + fade);
+  bedWet.gain.linearRampToValueAtTime(on ? 0.58 : 0, t + fade);
+}
+
+function watchTab() {
+  if (tabWatch || typeof document === "undefined") return;
+  tabWatch = true;
+  document.addEventListener("visibilitychange", () => {
+    setMuffle(document.hidden);
+  });
+}
 
 export function getVolume(): number {
   return wantsSound() ? readStored() : 0;
@@ -169,15 +228,39 @@ function bedEl(): HTMLAudioElement | null {
   return bed;
 }
 
-export function startMusic() {
-  if (!wantsSound() || bedOn) return;
+function playHub() {
+  if (!wantsSound()) {
+    stopMusic();
+    return;
+  }
   const audio = bedEl();
   if (!audio) return;
+  try {
+    wireBed(audio);
+  } catch {
+    /* play straight if the graph is already taken */
+  }
+  watchTab();
+  if (audio.src.includes("slots.mp3")) {
+    audio.pause();
+    audio.src = "/music.mp3?v=20";
+    audio.loop = true;
+  }
   bedOn = true;
   audio.volume = getVolume();
+  if (typeof document !== "undefined" && document.hidden) setMuffle(true);
   void audio.play().catch(() => {
     bedOn = false;
   });
+}
+
+export function startMusic() {
+  playHub();
+}
+
+export function playHubMusic() {
+  void ensure()?.resume();
+  playHub();
 }
 
 export function stopMusic() {
