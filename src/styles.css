@@ -1550,6 +1550,40 @@ body,
 .stage.is-wine .hub .hub-dest-go {
   background: #10060a;
 }
+.hub .hub-dest-go,
+.stage.is-wine .hub .hub-dest-go {
+  position: relative;
+  width: 2.9rem;
+  height: 3rem;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  background-image: url("/heart-brush.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  clip-path: none;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 35%));
+}
+.hub .hub-dest-go::before,
+.stage.is-wine .hub .hub-dest-go::before {
+  content: none;
+}
+.hub .hub-dest-go .hub-go-arrow {
+  position: relative;
+  z-index: 1;
+  width: 1.28rem;
+  height: 1.28rem;
+  overflow: visible;
+  transform: translate(0.5px, -1px);
+}
+.hub .hub-dest-go .hub-go-arrow path {
+  fill: none;
+  stroke: #f6d0cb;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .stage.is-wine .hub .hub-foot,
 .stage.is-wine .hub .hub-kicker,
 .stage.is-wine .hub .hub-card-desc,
